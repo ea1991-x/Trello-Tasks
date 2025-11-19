@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="POST" uri-template="/inquiry/code">
+
+            <inSequence>
+                
+                <property name="messageType" value="application/json" scope="axis2"/>
+
+                <property name="inputToken" expression="$trp:token"/>
+                <property name="inputRefCode" expression="json-eval($.referenceCode)"/>
+                
+                <payloadFactory media-type="json">
+                    <format>
+                        {"id" : "$1"}
+                    </format>
+                    <args>
+                        <arg evaluator="xml" expression="$ctx:inputRefCode"/>
+                    </args>
+                </payloadFactory>
+                
+                <property name="HTTP_METHOD" value="POST" scope="axis2"/>
+                <property name="REST_URL_POSTFIX" value="/id" scope="axis2"/>
+                <property name="authorization" expression="$ctx:inputToken" scope="transport"/>
+                <call>
+                    <endpoint>
+                        <address uri="http://localhost:3000/rbt/v1.0"/>
+                    </endpoint>
+                </call>
+
+                <filter source="$axis2:HTTP_SC" regex="200">
+
+                    <then>
+
+                        <property name="step1Code" expression="json-eval($.code)"/>
+                        
+                        <payloadFactory media-type="json">
+                            <format>
+                                {"code": "$1"}
+                            </format>
+                            <args>
+                                <arg evaluator="xml" expression="$ctx:step1Code"/>
+                            </args>
+                        </payloadFactory>
+                        
+                        <property name="HTTP_METHOD" value="PUT" scope="axis2"/>
+                        <property name="REST_URL_POSTFIX" value="/code" scope="axis2"/>
+                        <property name="authorization" expression="$ctx:inputToken" scope="transport"/>
+                        <call>
+                            <endpoint>
+                                <address uri="http://localhost:3000/rbt/v1.0"/>
+                            </endpoint>
+                        </call>
+
+                        <filter source="$axis2:HTTP_SC" regex="200">
+
+                            <then>
+
+                                <respond/>
+
+                            </then>
+
+                            <else>
+
+                                <property name="HTTP_SC" value="422" scope="axis2"/>
+                                <payloadFactory media-type="json">
+                                    <format>
+                                        { "error": "Invalid code or token" }
+                                    </format>
+                                    <args/>
+                                </payloadFactory>
+
+                                <respond/>
+                                
+                            </else>
+
+                        </filter>
+                        
+                    </then>
+
+                    <else>
+
+                        <property name="HTTP_SC" value="422" scope="axis2"/>
+
+                        <payloadFactory media-type="json">
+                            <format>
+                                { "error": "Invalid referenceCode or token" }
+                            </format>
+                            <args/>
+                        </payloadFactory>
+
+                        <respond/>
+
+                    </else>
+
+                </filter>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

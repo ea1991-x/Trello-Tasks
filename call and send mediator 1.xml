@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="GET" uri-template="/task/8">
+
+            <inSequence>
+                
+                <property name="HTTP_METHOD" value="GET" scope="axis2"/>
+
+                <call>
+                    <endpoint>
+                        <http uri-template="http://94.101.176.120:8280/rbt/v1.0/categories"/>
+                    </endpoint>
+                </call>
+
+                <property name="messageType" value="application/json" scope="axis2"/>
+            
+                <payloadFactory media-type="json">
+                    <format>
+                        {
+                            "categories": $1
+                        }
+                    </format>
+                    <args>
+                        <arg evaluator="json" expression="$"/>
+                    </args>
+                </payloadFactory>
+
+                <respond/>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

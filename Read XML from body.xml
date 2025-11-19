@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="POST" uri-template="/task/5">
+
+            <inSequence>
+
+                <payloadFactory media-type="xml">
+                    <format>
+                        <data>
+                            <fullName>$1</fullName>
+                            <mobile>$2</mobile>
+                            <date>$3</date>
+                        </data>
+                    </format>
+                    <args>
+                        <arg evaluator="xml" expression="fn:concat(//data/firstName, ' ', //data/lastName)"/>
+                        <arg evaluator="xml" expression="fn:substring(//data/mobileNumber, 2)"/>
+                        <arg evaluator="xml" expression="fn:concat(translate(//data/date, '-', ''), 'T', translate(//data/time, ':', ''))"/>
+                    </args>
+                </payloadFactory>
+                
+                <respond/>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

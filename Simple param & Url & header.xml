@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="GET" uri-template="/task/3/{id}">
+
+            <inSequence>
+
+                <property name="messageType" value="application/json" scope="axis2"/>
+
+                <payloadFactory media-type="json">
+                    <format>
+                        {
+                        "id" : "$1",
+                        "param" : "$2",
+                        "number" : "$3"
+                        }
+                    </format>
+                    <args>
+                        <arg evaluator="xml" expression="$ctx:uri.var.id"/>
+                        <arg evaluator="xml" expression="$url:param"/>
+                        <arg evaluator="xml" expression="$trp:number"/>
+                    </args>
+                </payloadFactory>
+                
+                <respond/>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

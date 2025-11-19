@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="GET" uri-template="/task/1">
+
+            <inSequence>
+
+                <payloadFactory media-type="json">
+                    <format>
+                        {"id": "123456"}
+                    </format>
+                    <args>
+                    </args>
+                </payloadFactory>
+                
+                <respond/>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

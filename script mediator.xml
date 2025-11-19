@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="POST" uri-template="/task/10">
+
+            <inSequence>
+
+                <property name="originalTitle" expression="json-eval($.title)" scope="default"/>
+                
+                <property name="HTTP_METHOD" value="GET" scope="axis2"/>
+                
+                <property name="NO_ENTITY_BODY" value="true" scope="axis2"/>
+                
+                <call>
+                    <endpoint>
+                        <http uri-template="http://94.101.176.120:8280/rbt/v1.0/categories"/>
+                    </endpoint>
+                </call>
+
+                <property name="messageType" value="application/json" scope="axis2"/>
+                
+                <script language="js"><![CDATA[
+                    // Get the 'originalTitle' we saved in the inSequence
+                    var originalTitle = mc.getProperty('originalTitle');
+                    
+                    // Get the payload from the backend (the full array)
+                    var backendResponseArray = mc.getPayloadJSON();
+                    
+                    // Create a new array to hold our filtered results
+                    var filteredCategories = [];
+                    
+                    // Ensure the backend response is actually an array
+                    if (Array.isArray(backendResponseArray)) {
+                        // Loop through each object in the backend response
+                        for (var i = 0; i < backendResponseArray.length; i++) {
+                            var category = backendResponseArray[i];
+                            
+                            // If the title matches, add it to our new array
+                            if (category.title == originalTitle) {
+                                filteredCategories.push(category);
+                            }
+                        }
+                    }
+                    
+                    // Create the final response payload structure
+                    var finalPayload = {
+                        "categories": filteredCategories
+                    };
+                    
+                    // Set the final payload for the response
+                    mc.setPayloadJSON(finalPayload);
+                ]]></script>
+
+                <respond/>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

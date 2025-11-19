@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="GET" uri-template="/task/6/{name}">
+
+            <inSequence>
+
+                <property name="messageType" value="application/json" scope="axis2"/>
+
+                <filter source="$ctx:uri.var.name" regex="henry">
+                    
+                    <then>
+                        <payloadFactory media-type="json">
+                            <format>
+                                {
+                                    "fatherName": "john",
+                                    "birthDate": "1995-05-06"
+                                }
+                            </format>
+                            <args/>
+                        </payloadFactory>
+                        <respond/>
+                    </then>
+                    
+                    <else>
+                        <payloadFactory media-type="json">
+                            <format>
+                                {
+                                    "fatherName": null,
+                                    "birthDate": null
+                                }
+                            </format>
+                            <args/>
+                        </payloadFactory>
+                        <respond/>
+                    </else>
+                    
+                </filter>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>

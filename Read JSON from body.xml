@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <api context="/services/training/v1.0" name="api1" version="1.0.0" version-type="context" xmlns="http://ws.apache.org/ns/synapse">
+        <resource methods="POST" uri-template="/task/4">
+
+            <inSequence>
+
+                <property name="messageType" value="application/json" scope="axis2"/>
+
+                <payloadFactory media-type="json">
+                    <format>
+                        {   
+                            "first": "$1",
+                            "second": "$2"
+                        }
+                    </format>
+                    <args>
+                        <arg evaluator="json" expression="$[0].id"/>
+                        <arg evaluator="json" expression="$[1].id"/>
+                    </args>
+                </payloadFactory>
+                
+                <respond/>
+
+            </inSequence>
+
+            <outSequence/>
+            <faultSequence/>
+
+        </resource>
+    </api>
